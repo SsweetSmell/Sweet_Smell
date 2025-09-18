@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Carrinho de Compras - Sweet Smell</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="shortcut icon" href="Img/Logo Estética Minimalista Dourado e Branco.png" type="image/x-icon">
+  <link rel="stylesheet" href="css/carrinho.css">
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav>
+        <div class="navbar">
+            <div>
+                <a href="index.html">       
+                    <img src="Img/logo_navbar_2-removebg-preview.png" width="90" height="90" alt="Sweet Smell Logo">
+                </a>
+            </div>
+            <button class="mobile-menu-button">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div>
+                <ul class="navbar-links">
+                    <li><a href="index.html">HOME</a></li>
+                    <li><a href="sobre.html">SOBRE</a></li>
+                    <li><a href="carrinho.html"><i class="fa-solid fa-cart-shopping fa-xl"></i> <span class="cart-count">0</span></a></li>
+                    <li class="account"><a href="register.html"><i class="fa-solid fa-circle-user fa-xl"></i></a></li>
+                    <li class="account"><a href="fale.html"><i class="fa-solid fa-phone"></i></a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+  <!-- Carrinho -->
+  <main class="cart-page">
+    <div class="container">
+      <h1 class="cart-title">Seu Carrinho</h1>
+
+      <div class="cart-container">
+        <!-- Itens do carrinho -->
+        <div class="cart-items" id="cart-items">
+          <div class="empty-cart-message">
+            <i class="fas fa-shopping-cart fa-3x"></i>
+            <p>Seu carrinho está vazio</p>
+            <a href="index.html" class="continue-shopping-btn">Continuar Comprando</a>
+          </div>
+        </div>
+
+        <!-- Resumo -->
+        <div class="cart-summary">
+          <h3 class="summary-title">Resumo do Pedido</h3>
+          <div class="summary-details">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="subtotal">R$ 0,00</span>
+            </div>
+            <div class="summary-row">
+              <span>Frete</span>
+              <span id="shipping">Calcular</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="total">R$ 0,00</span>
+            </div>
+          </div>
+          <button class="checkout-btn" id="checkout-btn"><i class="fa-solid fa-credit-card"></i> Finalizar Compra</button>
+          <a href="index.html" class="continue-shopping-link">⬅ Continuar Comprando</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Script -->
+  <script src="js/carrinho.js"></script>
+  <script>
+    function carregarCarrinho() {
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+      const container = document.getElementById('cart-items');
+      
+      if (carrinho.length === 0) {
+        container.innerHTML = `
+          <div class="empty-cart-message">
+            <i class="fas fa-shopping-cart fa-3x"></i>
+            <p>Seu carrinho está vazio</p>
+            <a href="index.html" class="continue-shopping-btn">Continuar Comprando</a>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      carrinho.forEach((item, index) => {
+        html += `
+          <div class="cart-item">
+            <div class="item-image"><img src="${item.imagem}" alt="${item.nome}"></div>
+            <div class="item-details">
+              <h3 class="item-name">${item.nome}</h3>
+              <p class="item-price">R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+              <div class="item-quantity">
+                <button class="quantity-btn" onclick="atualizarQuantidadeItem(${index}, ${item.quantidade - 1})">-</button>
+                <span class="quantity">${item.quantidade}</span>
+                <button class="quantity-btn" onclick="atualizarQuantidadeItem(${index}, ${item.quantidade + 1})">+</button>
+              </div>
+            </div>
+            <div class="item-actions">
+              <span class="item-total">R$ ${(item.preco * item.quantidade).toFixed(2).replace('.', ',')}</span>
+              <button class="remove-btn" onclick="removerItemCarrinho(${index})"><i class="fa-solid fa-trash"></i> Remover</button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      document.getElementById('subtotal').textContent = 'R$ ' + calcularSubtotal().toFixed(2).replace('.', ',');
+      document.getElementById('total').textContent = 'R$ ' + calcularSubtotal().toFixed(2).replace('.', ',');
+    }
+
+    document.addEventListener('DOMContentLoaded', carregarCarrinho);
+  </script>
+  <script src="js/responsivo.js"></script>
+</body>
+</html>
